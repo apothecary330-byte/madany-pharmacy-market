@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صيدليات مدني | MADANY PHARMACIES</title>
+
+<style>
+:root{
+  --blue:#0756A5;
+  --navy:#062D62;
+  --cyan:#16BCE0;
+  --light:#F3F7FC;
+  --white:#fff;
+  --text:#183451;
+  --muted:#718096;
+  --border:#E5ECF4;
+  --green:#159B65;
+  --shadow:0 8px 28px rgba(15,48,85,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+header{
+  background:linear-gradient(115deg,var(--navy),var(--blue));
+  color:white;padding:18px 4%;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:15px;flex-wrap:wrap;
+  box-shadow:0 4px 18px #062d6230;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:52px;height:52px;border:2px solid white;
+  border-radius:50%;display:grid;place-items:center;
+  font-size:27px;background:#ffffff18;
+}
+.brand h1{margin:0;font-size:22px}
+.brand small{display:block;color:#d6eaff;margin-top:5px}
+.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.header-btn{
+  border:1px solid #ffffff60;color:white;
+  background:#ffffff18;padding:11px 16px;
+  border-radius:12px;text-decoration:none;font-weight:bold;
+}
+.hero{
+  margin:22px 4%;padding:25px 28px;border-radius:20px;
+  color:white;background:linear-gradient(110deg,#062D62,#0874C9);
+  display:flex;justify-content:space-between;
+  align-items:center;gap:20px;flex-wrap:wrap;
+  box-shadow:var(--shadow);
+}
+.hero h2{margin:0 0 10px;font-size:25px}
+.hero p{margin:0;color:#d9edff;line-height:1.8}
+.hero-tag{
+  border:1px solid #ffffff60;padding:12px 18px;
+  border-radius:30px;font-weight:bold;background:#ffffff15;
+}
+.page-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) 340px;
+  gap:22px;margin:0 4% 35px;align-items:start;
+}
+.sidebar{
+  grid-column:2;grid-row:1;position:sticky;top:12px;
+  max-height:calc(100vh - 24px);overflow-y:auto;
+}
+.products-area{grid-column:1;grid-row:1;min-width:0}
+.panel{
+  background:white;border:1px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow);
+}
+.cart-panel,.receipt-panel{padding:18px}
+.cart-panel{margin-bottom:15px}
+.panel-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:15px;
+}
+.panel-heading h3{margin:0;font-size:18px;color:var(--navy)}
+.count-badge{
+  background:var(--cyan);color:#06345c;
+  min-width:27px;height:27px;padding:4px 8px;
+  border-radius:20px;text-align:center;font-weight:bold;
+}
+.cart-empty{
+  color:var(--muted);text-align:center;
+  padding:22px 8px;line-height:1.8;
+}
+.cart-item{
+  display:grid;grid-template-columns:55px minmax(0,1fr);
+  gap:10px;padding:12px 0;border-bottom:1px solid var(--border);
+}
+.cart-item img{
+  width:55px;height:60px;object-fit:contain;
+  border:1px solid var(--border);border-radius:9px;background:white;
+}
+.cart-item-name{font-size:13px;font-weight:bold;line-height:1.6;margin-bottom:5px}
+.cart-prices{font-size:12px;color:var(--muted);line-height:1.8}
+.cart-prices strong{color:var(--navy)}
+.cart-controls{display:flex;align-items:center;gap:7px;margin-top:8px}
+.qty-btn{
+  width:27px;height:27px;border:0;border-radius:7px;
+  background:#eaf3fc;color:var(--navy);font-weight:bold;font-size:17px;
+}
+.qty-number{font-weight:bold;min-width:18px;text-align:center}
+.remove-btn{
+  margin-right:auto;border:0;background:#fff0f0;
+  color:#d33;border-radius:7px;padding:6px 9px;
+}
+.receipt-line{
+  display:flex;justify-content:space-between;
+  gap:10px;margin:12px 0;font-size:14px;
+}
+.receipt-line strong{font-weight:bold}
+.receipt-total{
+  border-top:1px dashed #b9c9d9;
+  padding-top:14px;margin-top:14px;
+  color:var(--navy);font-size:17px;font-weight:bold;
+}
+.delivery-note{
+  font-size:12px;color:var(--muted);line-height:1.7;
+  background:#f4f8fc;padding:10px;border-radius:9px;margin-top:12px;
+}
+.checkout-btn{
+  display:block;width:100%;text-align:center;border:0;
+  border-radius:12px;background:linear-gradient(100deg,var(--blue),var(--navy));
+  color:white;padding:14px;font-size:16px;font-weight:bold;
+  text-decoration:none;margin-top:15px;
+}
+.checkout-btn.disabled{opacity:.45;pointer-events:none}
+.section-title{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin:0 0 15px;
+}
+.section-title h2{margin:0;color:var(--navy);font-size:21px}
+.search-box{display:flex;gap:10px;margin-bottom:18px}
+.search-box input{
+  width:100%;padding:14px 16px;border:1px solid var(--border);
+  border-radius:12px;background:white;outline:none;font-size:15px;
+}
+.search-box input:focus{border-color:var(--blue)}
+.favorites-panel{padding:17px;margin-bottom:20px;display:none}
+.favorites-panel.show{display:block}
+.favorites-list{display:flex;gap:12px;overflow-x:auto;padding:3px 0 8px}
+.favorite-chip{
+  min-width:145px;max-width:175px;padding:10px;
+  border:1px solid var(--border);border-radius:12px;
+  background:#fff;text-align:center;
+}
+.favorite-chip img{width:65px;height:65px;object-fit:contain}
+.favorite-chip strong{
+  display:block;font-size:12px;line-height:1.6;margin:5px 0;
+}
+.favorite-chip button{
+  border:0;background:#fff0f0;color:#c33;
+  border-radius:7px;padding:6px 9px;
+}
+.products-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;
+}
+.product-card{
+  background:white;border:1px solid var(--border);
+  border-radius:17px;overflow:hidden;
+  box-shadow:0 4px 16px rgba(20,55,90,.05);
+  transition:.2s;min-width:0;
+}
+.product-card:hover{
+  transform:translateY(-3px);box-shadow:var(--shadow);border-color:#b9d9f4;
+}
+.product-card.selected{border:2px solid var(--blue);box-shadow:0 0 0 3px #0756a510}
+.product-image{
+  height:165px;background:#fff;display:grid;
+  place-items:center;position:relative;padding:12px;
+  border-bottom:1px solid #f0f3f7;
+}
+.product-image img{width:100%;height:100%;object-fit:contain}
+.no-image{color:#a6b4c3;font-size:12px;text-align:center;line-height:1.8}
+.favorite-btn{
+  position:absolute;top:10px;left:10px;width:34px;height:34px;
+  border:1px solid var(--border);border-radius:50%;
+  background:white;color:#8b9bad;font-size:19px;
+}
+.favorite-btn.active{color:#e04465;background:#fff2f5}
+.product-info{padding:13px}
+.product-name{
+  font-size:14px;font-weight:bold;line-height:1.7;
+  min-height:48px;color:#183451;margin:0 0 7px;
+}
+.product-price{color:var(--blue);font-size:18px;font-weight:bold;margin:8px 0}
+.product-stock{font-size:12px;color:var(--green);margin-bottom:12px}
+.product-stock.out{color:#d33}
+.buy-check{
+  display:flex;align-items:center;gap:8px;
+  background:#f0f6fc;border-radius:10px;padding:10px;
+  font-size:13px;font-weight:bold;color:var(--navy);cursor:pointer;
+}
+.buy-check input{width:18px;height:18px;accent-color:var(--blue)}
+.empty-products{
+  background:white;border-radius:15px;padding:35px;
+  text-align:center;color:var(--muted);grid-column:1/-1;
+}
+footer{
+  text-align:center;padding:25px 15px;
+  background:var(--navy);color:white;line-height:2;
+}
+footer a{color:#8ce8ff;text-decoration:none}
+@media(max-width:1050px){
+  .page-layout{grid-template-columns:minmax(0,1fr) 310px}
+  .products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  header{padding:15px 4%}
+  .brand h1{font-size:18px}
+  .hero{margin:15px 4%;padding:20px}
+  .hero h2{font-size:21px}
+  .page-layout{display:flex;flex-direction:column;margin:0 4% 25px}
+  .sidebar{position:static;width:100%;max-height:none;overflow:visible;order:0}
+  .products-area{width:100%;order:1}
+  .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-image{height:135px}
+  .product-info{padding:10px}
+  .product-name{font-size:13px}
+  .product-price{font-size:16px}
+  .header-actions{width:100%}
+  .header-btn{flex:1;text-align:center}
+}
+@media(max-width:380px){
+  .products-grid{grid-template-columns:1fr}
+  .product-image{height:180px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">✚</div>
+    <div>
+      <h1>صيدليات مدني</h1>
+      <small>MADANY PHARMACIES</small>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a class="header-btn" href="#products">تصفح المنتجات</a>
+    <a class="header-btn" href="tel:16791">الخط الساخن 16791</a>
+    <a class="header-btn" href="https://wa.me/201152091052">واتساب</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>صحتك تهمنا.. وخدمتك أولويتنا</h2>
+    <p>تسوق احتياجاتك من صيدليات مدني بسهولة، واختر منتجاتك وسيتم حساب التوصيل حسب منطقتك.</p>
+  </div>
+  <div class="hero-tag">توصيل 24 ساعة</div>
+</section>
+
+<div class="page-layout">
+  <aside class="sidebar">
+    <section class="panel cart-panel">
+      <div class="panel-heading">
+        <h3>سلة المشتريات</h3>
+        <span class="count-badge" id="cartBadge">0</span>
+      </div>
+      <div id="cartItems">
+        <div class="cart-empty">السلة فارغة حاليًا<br>اختار المنتجات لإضافتها هنا</div>
+      </div>
+    </section>
+
+    <section class="panel receipt-panel">
+      <div class="panel-heading"><h3>ملخص الطلب</h3></div>
+      <div class="receipt-line"><span>عدد الأصناف</span><strong id="receiptCount">0</strong></div>
+      <div class="receipt-line"><span>إجمالي القطع</span><strong id="receiptUnits">0</strong></div>
+      <div class="receipt-line"><span>إجمالي المنتجات</span><strong id="receiptSubtotal">0.00 جنيه</strong></div>
+      <div class="receipt-line"><span>التوصيل</span><strong>حسب المنطقة</strong></div>
+      <div class="receipt-line receipt-total">
+        <span>الإجمالي قبل التوصيل</span><strong id="receiptTotal">0.00 جنيه</strong>
+      </div>
+      <div class="delivery-note">سيتم تحديد رسوم التوصيل بعد اختيار المنطقة في صفحة إتمام الطلب.</div>
+      <a href="checkout.html" id="checkoutButton" class="checkout-btn disabled">إتمام الطلب</a>
+    </section>
+  </aside>
+
+  <main class="products-area">
+    <div class="section-title" id="products">
+      <h2>جميع المنتجات</h2>
+      <span id="productsCount" style="color:#718096;font-size:13px"></span>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="ابحث عن اسم الدواء أو المنتج...">
+    </div>
+
+    <section class="panel favorites-panel" id="favoritesPanel">
+      <div class="panel-heading">
+        <h3>منتجاتك المفضلة</h3>
+        <span style="font-size:12px;color:#718096">المحفوظة لديك</span>
+      </div>
+      <div class="favorites-list" id="favoritesList"></div>
+    </section>
+
+    <div class="products-grid" id="productsGrid">
+      <div class="empty-products">جاري تحميل المنتجات...</div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <strong>MADANY PHARMACIES | صيدليات مدني</strong><br>
+  الخط الساخن: 16791<br>
+  واتساب: 01152091052<br>
+  خدمة التوصيل متاحة 24 ساعة
+</footer>
+
+<script>
+const PRODUCTS_KEY = "madanyProducts";
+const CART_KEY = "madanyCart";
+const FAVORITES_KEY = "madanyFavorites";
+
+let products = [];
+let cart = {};
+let favorites = [];
+let searchText = "";
+
+function money(value){
+  return (Number(value) || 0).toFixed(2) + " جنيه";
+}
+function getId(p){
+  return String(p.id ?? p.code ?? p.barcode ?? p.name ?? "");
+}
+function getName(p){
+  return String(p.name || p.title || p.productName || p.product || "منتج بدون اسم");
+}
+function getPrice(p){
+  return Number(p.price ?? p.salePrice ?? p.sellingPrice ?? 0) || 0;
+}
+function getStock(p){
+  const value = p.stock ?? p.quantity;
+  if(value === undefined || value === null || value === "") return null;
+  return Number(value);
+}
+function getImage(p){
+  return p.image || p.photo || p.img || "";
+}
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+function findProduct(id){
+  return products.find(p => getId(p) === String(id));
+}
+
+function loadData(){
+  try{
+    const rawProducts = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "[]");
+    products = Array.isArray(rawProducts) ? rawProducts : Object.values(rawProducts || {});
+
+    const rawCart = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+    if(Array.isArray(rawCart)){
+      cart = {};
+      rawCart.forEach(item => {
+        const id = String(item.id ?? item.productId ?? item.code ?? item.name ?? "");
+        const qty = Number(item.quantity ?? item.qty ?? item.count ?? 1);
+        if(id) cart[id] = {quantity:Math.max(1,qty)};
+      });
+    }else{
+      cart = rawCart && typeof rawCart === "object" ? rawCart : {};
+    }
+
+    const rawFavorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    favorites = Array.isArray(rawFavorites) ? rawFavorites.map(String) : [];
+  }catch(error){
+    products = [];
+    cart = {};
+    favorites = [];
+  }
+}
+
+function saveCart(){
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+function saveFavorites(){
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+}
+function cartQuantity(id){
+  const item = cart[id];
+  if(typeof item === "number") return item;
+  return Number(item?.quantity ?? item?.qty ?? item?.count ?? 0);
+}
+function getCartRows(){
+  return Object.keys(cart).map(id => {
+    const product = findProduct(id);
+    if(!product) return null;
+    const quantity = cartQuantity(id);
+    if(quantity < 1) return null;
+    return {id,product,quantity,lineTotal:getPrice(product)*quantity};
+  }).filter(Boolean);
+}
+
+function addToCart(id){
+  const product = findProduct(id);
+  if(!product) return;
+  const stock = getStock(product);
+  const current = cartQuantity(id);
+
+  if(stock !== null && stock <= 0){
+    alert("هذا المنتج غير متاح حاليًا");
+    renderAll();
+    return;
+  }
+  if(current === 0) cart[id] = {quantity:1};
+  saveCart();
+  renderAll();
+}
+function toggleCart(id,checked){
+  if(checked) addToCart(id);
+  else{
+    delete cart[id];
+    saveCart();
+    renderAll();
+  }
+}
+function changeQuantity(id,amount){
+  const product = findProduct(id);
+  if(!product) return;
+
+  let quantity = cartQuantity(id) + amount;
+  const stock = getStock(product);
+
+  if(quantity <= 0) delete cart[id];
+  else{
+    if(stock !== null && quantity > stock){
+      alert("الكمية المطلوبة أكبر من المخزون المتاح");
+      return;
+    }
+    cart[id] = {quantity};
+  }
+  saveCart();
+  renderAll();
+}
+function removeFromCart(id){
+  delete cart[id];
+  saveCart();
+  renderAll();
+}
+function toggleFavorite(id){
+  if(favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+  else favorites.push(id);
+  saveFavorites();
+  renderAll();
+}
+
+function renderProducts(){
+  const grid = document.getElementById("productsGrid");
+  const filtered = products.filter(p =>
+    getName(p).toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  document.getElementById("productsCount").textContent = filtered.length + " منتج";
+
+  if(!filtered.length){
+    grid.innerHTML = '<div class="empty-products">لا توجد منتجات مطابقة للبحث</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const id = getId(p);
+    const name = getName(p);
+    const price = getPrice(p);
+    const image = getImage(p);
+    const stock = getStock(p);
+    const selected = cartQuantity(id) > 0;
+    const favorite = favorites.includes(id);
+    const outOfStock = stock !== null && stock <= 0;
+
+    return `
+      <article class="product-card ${selected ? "selected" : ""}">
+        <div class="product-image">
+          ${image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+               <div class="no-image" style="display:none">صورة المنتج غير متاحة</div>`
+            : `<div class="no-image">صورة المنتج<br>غير متاحة</div>`
+          }
+          <button class="favorite-btn ${favorite ? "active" : ""}"
+            onclick="toggleFavorite('${escapeHTML(id)}')" title="إضافة للمفضلة">${favorite ? "♥" : "♡"}</button>
+        </div>
+        <div class="product-info">
+          <h3 class="product-name">${escapeHTML(name)}</h3>
+          <div class="product-price">${money(price)}</div>
+          <div class="product-stock ${outOfStock ? "out" : ""}">
+            ${outOfStock ? "غير متاح حاليًا" : stock === null ? "متاح للطلب" : "المتاح: " + stock}
+          </div>
+          <label class="buy-check">
+            <input type="checkbox" ${selected ? "checked" : ""}
+              ${outOfStock ? "disabled" : ""}
+              onchange="toggleCart('${escapeHTML(id)}',this.checked)">
+            <span>${selected ? "تم الاختيار" : "اختيار للشراء"}</span>
+          </label>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderCart(){
+  const rows = getCartRows();
+  const container = document.getElementById("cartItems");
+
+  if(!rows.length){
+    container.innerHTML = '<div class="cart-empty">السلة فارغة حاليًا<br>اختار المنتجات لإضافتها هنا</div>';
+  }else{
+    container.innerHTML = rows.map(row => {
+      const name = getName(row.product);
+      const image = getImage(row.product);
+      return `
+        <div class="cart-item">
+          ${image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}">`
+            : `<div class="no-image">صورة</div>`
+          }
+          <div>
+            <div class="cart-item-name">${escapeHTML(name)}</div>
+            <div class="cart-prices">
+              سعر الوحدة: <strong>${money(getPrice(row.product))}</strong><br>
+              إجمالي الصنف: <strong>${money(row.lineTotal)}</strong>
+            </div>
+            <div class="cart-controls">
+              <button class="qty-btn" onclick="changeQuantity('${escapeHTML(row.id)}',1)">+</button>
+              <span class="qty-number">${row.quantity}</span>
+              <button class="qty-btn" onclick="changeQuantity('${escapeHTML(row.id)}',-1)">−</button>
+              <button class="remove-btn" onclick="removeFromCart('${escapeHTML(row.id)}')">حذف</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const units = rows.reduce((sum,row) => sum + row.quantity,0);
+  const subtotal = rows.reduce((sum,row) => sum + row.lineTotal,0);
+
+  document.getElementById("cartBadge").textContent = rows.length;
+  document.getElementById("receiptCount").textContent = rows.length;
+  document.getElementById("receiptUnits").textContent = units;
+  document.getElementById("receiptSubtotal").textContent = money(subtotal);
+  document.getElementById("receiptTotal").textContent = money(subtotal);
+
+  document.getElementById("checkoutButton").classList.toggle("disabled",rows.length === 0);
+}
+
+function renderFavorites(){
+  const panel = document.getElementById("favoritesPanel");
+  const list = document.getElementById("favoritesList");
+
+  const favoriteProducts = favorites.map(id => findProduct(id)).filter(Boolean);
+
+  if(!favoriteProducts.length){
+    panel.classList.remove("show");
+    return;
+  }
+
+  panel.classList.add("show");
+  list.innerHTML = favoriteProducts.map(p => {
+    const id = getId(p);
+    const image = getImage(p);
+    return `
+      <div class="favorite-chip">
+        ${image
+          ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(getName(p))}">`
+          : `<div class="no-image">صورة المنتج</div>`
+        }
+        <strong>${escapeHTML(getName(p))}</strong>
+        <div style="font-size:13px;color:#0756A5;font-weight:bold;margin:5px">${money(getPrice(p))}</div>
+        <button onclick="toggleFavorite('${escapeHTML(id)}')">إزالة من المفضلة</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAll(){
+  renderProducts();
+  renderCart();
+  renderFavorites();
+}
+
+document.getElementById("searchInput").addEventListener("input",function(){
+  searchText = this.value.trim();
+  renderProducts();
+});
+
+document.getElementById("checkoutButton").addEventListener("click",function(event){
+  if(!getCartRows().length){
+    event.preventDefault();
+    alert("السلة فارغة، اختار المنتجات أولًا");
+  }
+});
+
+loadData();
+renderAll();
+</script>
+</body>
+</html>

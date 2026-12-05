@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتمام الطلب | صيدليات مدني</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f1f5fb;color:#17345b}
+header{background:linear-gradient(120deg,#062d62,#0878c9);color:white;padding:24px 15px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;font-size:13px}
+.container{max-width:950px;margin:25px auto;padding:0 14px}
+.panel{background:white;border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 5px 22px #17345b12}
+h2{margin:0 0 20px;color:#0756a5;font-size:21px}
+label{display:block;margin:14px 0 7px;font-weight:bold}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font-family:inherit;font-size:15px;background:white}
+textarea{min-height:85px}
+button,.btn{border:0;border-radius:9px;padding:13px 20px;font-family:inherit;font-size:15px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.primary{background:#0878c9;color:white}
+.whatsapp{background:#168b4c;color:white}
+.secondary{background:#e8f2fc;color:#0756a5}
+.danger{background:#e53935;color:white}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.delivery-preview{background:#eaf5ff;border:1px solid #b9dcf7;border-radius:12px;padding:16px;margin-top:15px;line-height:2}
+.delivery-preview strong{color:#0756a5}
+.invoice{display:none}
+.invoice-head{text-align:center;border-bottom:2px solid #0878c9;padding-bottom:18px;margin-bottom:18px}
+.invoice-head h2{margin:0 0 7px;font-size:27px}
+.invoice-head p{margin:5px 0;color:#52677f}
+.invoice-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#f5f8fc;border-radius:10px;padding:15px;margin-bottom:20px}
+.info-item{line-height:1.8;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:15px 0}
+th,td{padding:12px 7px;border:1px solid #dce5ef;text-align:center}
+th{background:#eaf3fc;color:#0756a5}
+.total-box{max-width:450px;margin:20px 0 20px auto;background:#f5f8fc;border-radius:12px;padding:16px}
+.total-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #dce5ef}
+.total-row:last-child{border:0}
+.final-total{font-size:21px;font-weight:bold;color:#087a42}
+.note{color:#667b91;font-size:13px;line-height:1.8}
+@media(max-width:600px){
+.panel{padding:16px}
+.invoice-info{grid-template-columns:1fr}
+table{font-size:12px}
+th,td{padding:9px 4px}
+.buttons button,.buttons .btn{flex:1}
+}
+@media print{
+body{background:white}
+header,.form-panel,.screen-buttons{display:none!important}
+.container{max-width:100%;margin:0;padding:0}
+.invoice{display:block!important;box-shadow:none;padding:0;margin:0}
+.panel{box-shadow:none;border:0;padding:0}
+.invoice-info{background:white;border:1px solid #ddd}
+th{background:#eaf3fc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,.btn{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>صيدليات مدني</h1>
+<p>MADANY PHARMACIES</p>
+<p>خدمة توصيل 24 ساعة | الخط الساخن 16791</p>
+</header>
+
+<div class="container">
+
+<section class="panel form-panel" id="customerPanel">
+<h2>إتمام الطلب</h2>
+
+<form id="checkoutForm">
+<label>اسم العميل</label>
+<input id="customerName" required placeholder="اكتب الاسم بالكامل">
+
+<label>رقم الهاتف</label>
+<input id="customerPhone" type="tel" required placeholder="01xxxxxxxxx">
+
+<label>العنوان بالتفصيل</label>
+<textarea id="customerAddress" required placeholder="الشارع والعلامة المميزة ورقم المنزل"></textarea>
+
+<label>اختار منطقة التوصيل</label>
+<select id="deliveryArea" required>
+<option value="">-- اختر المنطقة وسعر التوصيل --</option>
+<option value="مغاغة">مغاغة — 20 جنيه</option>
+<option value="ميانة">ميانة — 50 جنيه</option>
+<option value="ملاطية">ملاطية — 100 جنيه</option>
+<option value="العباسية">العباسية — 80 جنيه</option>
+<option value="آبا">آبا — 100 جنيه</option>
+<option value="دهروط">دهروط — 70 جنيه</option>
+<option value="مستشفى قليني">مستشفى قليني — 25 جنيه</option>
+<option value="مضرب الرز">مضرب الرز — 30 جنيه</option>
+<option value="قاعة هيا">قاعة هيا — 25 جنيه</option>
+<option value="مدخل علي باشا">مدخل علي باشا — 25 جنيه</option>
+<option value="مدخل العور">مدخل العور — 35 جنيه</option>
+<option value="العور">العور — 50 جنيه</option>
+<option value="الشيخ زياد">الشيخ زياد — 50 جنيه</option>
+</select>
+
+<div class="delivery-preview" id="deliveryPreview">
+اختار المنطقة لعرض سعر التوصيل والإجمالي.
+</div>
+
+<label>ملاحظات إضافية (اختياري)</label>
+<textarea id="customerNotes" placeholder="أي تفاصيل إضافية للطلب"></textarea>
+
+<div class="buttons">
+<button type="submit" class="primary">تأكيد الطلب وإظهار الفاتورة</button>
+<a href="index.html" class="btn secondary">العودة للمتجر</a>
+</div>
+</form>
+</section>
+
+<section class="panel invoice" id="invoicePanel">
+
+<div class="invoice-head">
+<h2>صيدليات مدني</h2>
+<p>MADANY PHARMACIES</p>
+<p>فاتورة طلب عميل</p>
+<p>الخط الساخن: 16791</p>
+</div>
+
+<div class="invoice-info">
+<div class="info-item"><strong>رقم الفاتورة:</strong> <span id="invoiceNumber"></span></div>
+<div class="info-item"><strong>التاريخ:</strong> <span id="invoiceDate"></span></div>
+<div class="info-item"><strong>اسم العميل:</strong> <span id="outName"></span></div>
+<div class="info-item"><strong>رقم الهاتف:</strong> <span id="outPhone"></span></div>
+<div class="info-item"><strong>العنوان:</strong> <span id="outAddress"></span></div>
+<div class="info-item"><strong>منطقة التوصيل:</strong> <span id="outArea"></span></div>
+<div class="info-item" style="grid-column:1/-1"><strong>ملاحظات:</strong> <span id="outNotes">لا يوجد</span></div>
+</div>
+
+<h2>تفاصيل الأصناف</h2>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>م</th>
+<th>اسم الصنف</th>
+<th>الكمية</th>
+<th>سعر الوحدة</th>
+<th>إجمالي الصنف</th>
+</tr>
+</thead>
+<tbody id="invoiceItems"></tbody>
+</table>
+</div>
+
+<div class="total-box">
+<div class="total-row"><span>إجمالي المنتجات قبل التوصيل</span><strong id="subtotal"></strong></div>
+<div class="total-row"><span>رسوم التوصيل</span><strong id="deliveryCost"></strong></div>
+<div class="total-row final-total"><span>الإجمالي بعد التوصيل</span><strong id="grandTotal"></strong></div>
+</div>
+
+<p class="note">شكرًا لاختياركم صيدليات مدني. نتمنى لكم دوام الصحة والعافية.</p>
+
+<div class="buttons screen-buttons">
+<button type="button" class="whatsapp" onclick="sendWhatsApp()">إرسال الطلب على واتساب</button>
+<button type="button" class="primary" onclick="window.print()">طباعة الفاتورة</button>
+<a href="index.html" class="btn secondary">العودة للمتجر</a>
+<button type="button" class="danger" onclick="newOrder()">طلب جديد</button>
+</div>
+<p class="note">عند الضغط على واتساب ستفتح رسالة الطلب جاهزة. يجب الضغط على إرسال داخل واتساب لتأكيد إرسالها.</p>
+</section>
+
+</div>
+
+<script>
+const PRODUCTS_KEY="madanyProducts";
+const CART_KEY="madanyCart";
+const WHATSAPP_NUMBER="201152091052";
+
+const DELIVERY_FEES={
+"مغاغة":20,"ميانة":50,"ملاطية":100,"العباسية":80,
+"آبا":100,"دهروط":70,"مستشفى قليني":25,"مضرب الرز":30,
+"قاعة هيا":25,"مدخل علي باشا":25,"مدخل العور":35,
+"العور":50,"الشيخ زياد":50
+};
+
+let currentOrder=null;
+
+function readStorage(key,fallback){
+try{
+const raw=localStorage.getItem(key);
+return raw===null?fallback:JSON.parse(raw);
+}catch(e){return fallback;}
+}
+
+function loadProducts(){
+const data=readStorage(PRODUCTS_KEY,[]);
+if(Array.isArray(data))return data;
+if(data&&typeof data==="object")return Object.values(data);
+return [];
+}
+
+function loadCart(){
+return readStorage(CART_KEY,{});
+}
+
+function productName(p){
+return String(p?.name||p?.title||p?.productName||p?.product||"صنف بدون اسم");
+}
+
+function productId(p){
+return String(p?.id??p?.code??p?.barcode??p?.name??"");
+}
+
+function productPrice(p){
+return Number(p?.price??p?.salePrice??p?.sellingPrice??0);
+}
+
+function cleanKey(value){
+return String(value??"").trim().toLowerCase();
+}
+
+function findProduct(products,key,item){
+const candidates=[
+key,item?.productId,item?.id,item?.code,item?.barcode,
+item?.name,item?.productName,item?.product?.id,
+item?.product?.name,item?.product?.code
+].filter(x=>x!==undefined&&x!==null&&String(x)!=="");
+
+return products.find(p=>{
+const ids=[productId(p),p.id,p.code,p.barcode,productName(p)];
+return candidates.some(c=>ids.some(id=>cleanKey(id)===cleanKey(c)));
+})||null;
+}
+
+function getCartItems(){
+const products=loadProducts();
+let cart=loadCart();
+
+if(!products.length||!cart)return [];
+
+if(cart&&!Array.isArray(cart)&&Array.isArray(cart.items)){
+cart=cart.items;
+}
+
+let entries=[];
+
+if(Array.isArray(cart)){
+entries=cart.map(item=>[
+item?.id??item?.productId??item?.code??item?.barcode??item?.name??"",
+item
+]);
+}else if(typeof cart==="object"){
+entries=Object.entries(cart);
+}
+
+const rows=[];
+
+for(const [key,value] of entries){
+const item=value&&typeof value==="object"?value:{};
+const qty=Number(
+item.quantity??item.qty??item.count??
+(value&&typeof value==="number"?value:0)
+);
+
+let product=findProduct(products,key,item);
+
+if(!product&&item.product&&typeof item.product==="object"){
+product=item.product;
+}
+
+if(product&&Number.isFinite(qty)&&qty>0){
+rows.push({product,qty});
+}
+}
+return rows;
+}
+
+function money(value){
+return Number(value).toLocaleString("en-US",{
+minimumFractionDigits:2,maximumFractionDigits:2
+})+" جنيه";
+}
+
+function getSubtotal(){
+return getCartItems().reduce((sum,item)=>{
+return sum+productPrice(item.product)*item.qty;
+},0);
+}
+
+function updateDeliveryPreview(){
+const area=document.getElementById("deliveryArea").value;
+const preview=document.getElementById("deliveryPreview");
+const subtotal=getSubtotal();
+
+if(!area){
+preview.textContent="اختار المنطقة لعرض سعر التوصيل والإجمالي.";
+return;
+}
+
+const fee=DELIVERY_FEES[area];
+preview.innerHTML=
+"رسوم التوصيل: <strong>"+money(fee)+"</strong><br>"+
+"إجمالي المنتجات: <strong>"+money(subtotal)+"</strong><br>"+
+"الإجمالي بعد التوصيل: <strong>"+money(subtotal+fee)+"</strong>";
+}
+
+document.getElementById("deliveryArea").addEventListener("change",updateDeliveryPreview);
+
+function safeText(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[c]);
+}
+
+document.getElementById("checkoutForm").addEventListener("submit",function(event){
+event.preventDefault();
+
+const items=getCartItems();
+
+if(!items.length){
+alert("السلة فارغة أو لم يتم العثور على الأصناف. ارجع للمتجر وأضف الأصناف أولاً، وافتح الصفحتين من نفس رابط Live Server.");
+return;
+}
+
+const area=document.getElementById("deliveryArea").value;
+
+if(!area||DELIVERY_FEES[area]===undefined){
+alert("من فضلك اختار منطقة التوصيل.");
+return;
+}
+
+for(const item of items){
+const price=productPrice(item.product);
+const stockValue=item.product.stock??item.product.quantity;
+const hasStock=stockValue!==undefined&&stockValue!==null&&stockValue!=="";
+const stock=Number(stockValue);
+
+if(!Number.isFinite(price)||price<=0){
+alert("راجع سعر الصنف: "+productName(item.product));
+return;
+}
+
+if(hasStock&&(!Number.isFinite(stock)||item.qty>stock)){
+alert("الكمية المطلوبة غير متاحة من: "+productName(item.product));
+return;
+}
+}
+
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const address=document.getElementById("customerAddress").value.trim();
+const notes=document.getElementById("customerNotes").value.trim();
+
+const subtotal=items.reduce((sum,item)=>{
+return sum+productPrice(item.product)*item.qty;
+},0);
+
+const delivery=DELIVERY_FEES[area];
+const total=subtotal+delivery;
+const invoiceNo="MD-"+Date.now().toString().slice(-8);
+const date=new Date().toLocaleString("ar-EG");
+
+currentOrder={
+invoiceNo,date,name,phone,address,notes,area,
+items:items.map(item=>({
+name:productName(item.product),
+qty:item.qty,
+price:productPrice(item.product),
+lineTotal:productPrice(item.product)*item.qty
+})),
+subtotal,delivery,total
+};
+
+document.getElementById("outName").textContent=name;
+document.getElementById("outPhone").textContent=phone;
+document.getElementById("outAddress").textContent=address;
+document.getElementById("outArea").textContent=area;
+document.getElementById("outNotes").textContent=notes||"لا يوجد";
+document.getElementById("invoiceNumber").textContent=invoiceNo;
+document.getElementById("invoiceDate").textContent=date;
+
+const tbody=document.getElementById("invoiceItems");
+tbody.innerHTML="";
+
+currentOrder.items.forEach((item,index)=>{
+const row=document.createElement("tr");
+row.innerHTML=
+"<td>"+(index+1)+"</td>"+
+"<td>"+safeText(item.name)+"</td>"+
+"<td>"+item.qty+"</td>"+
+"<td>"+money(item.price)+"</td>"+
+"<td><strong>"+money(item.lineTotal)+"</strong></td>";
+tbody.appendChild(row);
+});
+
+document.getElementById("subtotal").textContent=money(subtotal);
+document.getElementById("deliveryCost").textContent=money(delivery);
+document.getElementById("grandTotal").textContent=money(total);
+
+document.getElementById("customerPanel").style.display="none";
+document.getElementById("invoicePanel").style.display="block";
+window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function sendWhatsApp(){
+if(!currentOrder){
+alert("اعرض الفاتورة أولاً.");
+return;
+}
+
+const o=currentOrder;
+
+let message=
+"طلب جديد - صيدليات مدني\n"+
+"رقم الفاتورة: "+o.invoiceNo+"\n"+
+"التاريخ: "+o.date+"\n\n"+
+"بيانات العميل:\n"+
+"الاسم: "+o.name+"\n"+
+"الهاتف: "+o.phone+"\n"+
+"العنوان: "+o.address+"\n"+
+"المنطقة: "+o.area+"\n\n"+
+"تفاصيل الأصناف:\n";
+
+o.items.forEach((item,index)=>{
+message+=
+(index+1)+") "+item.name+"\n"+
+"الكمية: "+item.qty+"\n"+
+"سعر الوحدة: "+money(item.price)+"\n"+
+"إجمالي الصنف: "+money(item.lineTotal)+"\n\n";
+});
+
+message+=
+"إجمالي المنتجات: "+money(o.subtotal)+"\n"+
+"التوصيل: "+money(o.delivery)+"\n"+
+"الإجمالي النهائي: "+money(o.total)+"\n"+
+"ملاحظات: "+(o.notes||"لا يوجد");
+
+const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+window.open(url,"_blank");
+}
+
+function newOrder(){
+if(confirm("هل تريد بدء طلب جديد ومسح سلة المشتريات؟")){
+localStorage.removeItem(CART_KEY);
+window.location.href="index.html";
+}
+}
+
+updateDeliveryPreview();
+</script>
+</body>
+</html>

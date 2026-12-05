@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صيدليات مدني | MADANY PHARMACIES</title>
+
+<style>
+:root{
+ --blue:#0756A5;
+ --navy:#07346F;
+ --cyan:#16BCE0;
+ --light:#F3F8FD;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:var(--light);
+ color:#193653;
+}
+header{
+ background:linear-gradient(120deg,var(--navy),var(--blue));
+ color:white;
+ padding:17px 5%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ width:55px;height:55px;
+ border:2px solid var(--cyan);
+ border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:28px;font-weight:bold;
+}
+.brand-name{font-size:23px;font-weight:bold}
+.brand-en{font-size:11px;letter-spacing:2px;color:#bceeff;margin-top:5px}
+.header-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.header-actions button,.header-actions a{
+ border:0;padding:11px 15px;border-radius:9px;
+ font-weight:bold;cursor:pointer;text-decoration:none;
+}
+.language-btn{background:white;color:var(--blue)}
+.cart-btn{background:var(--cyan);color:var(--navy)}
+.hotline-btn{background:#e32232;color:white}
+.hero{
+ background:linear-gradient(120deg,#07346F,#0876BD);
+ color:white;text-align:center;padding:48px 15px;
+}
+.hero h1{font-size:30px;margin:0 0 14px}
+.hero p{color:#d9efff;margin:0;line-height:1.8}
+.hero-line{width:75px;height:4px;background:var(--cyan);margin:20px auto 0;border-radius:5px}
+.container{max-width:1150px;margin:32px auto;padding:0 16px}
+.section-title{color:var(--navy);font-size:22px;margin:0 0 20px}
+.categories{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:13px;margin-bottom:35px;
+}
+.category{
+ background:white;border:1px solid #dce9f5;color:var(--blue);
+ padding:22px 8px;min-height:90px;border-radius:13px;
+ font-weight:bold;font-size:15px;cursor:pointer;
+}
+.category:hover,.category.active{
+ background:var(--blue);color:white;border-color:var(--blue);
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:18px;
+}
+.card{
+ background:white;border-radius:15px;padding:15px;
+ box-shadow:0 5px 18px #07346f12;border:1px solid #e8f0f7;
+}
+.card img{
+ width:100%;height:175px;object-fit:contain;background:white;
+}
+.card h3{font-size:15px;min-height:42px;line-height:1.6}
+.category-name{font-size:12px;color:#8295a8}
+.product-strength{font-size:13px;color:#65798d}
+.price{font-weight:bold;color:var(--blue);margin:12px 0}
+.stock{font-size:12px;color:#58738c;margin:8px 0}
+.card button{
+ width:100%;background:var(--blue);color:white;border:0;
+ padding:12px;border-radius:9px;font-weight:bold;cursor:pointer;
+}
+.card button:disabled{background:#aebdca;cursor:not-allowed}
+.cart{
+ margin-top:35px;background:white;padding:22px;
+ border-radius:15px;box-shadow:0 5px 18px #07346f12;
+}
+.cart h2{color:var(--blue)}
+.cart-item{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:12px;padding:13px 0;
+ border-bottom:1px solid #e8eef4;
+}
+.quantity button{
+ border:0;background:#e5f2fc;color:var(--blue);
+ width:30px;height:30px;border-radius:6px;cursor:pointer;font-weight:bold;
+}
+.cart-total{
+ display:flex;justify-content:space-between;
+ font-size:19px;font-weight:bold;margin-top:20px;
+}
+.checkout{
+ display:block;text-align:center;text-decoration:none;
+ background:var(--cyan);color:var(--navy);padding:15px;
+ border-radius:10px;font-weight:bold;margin-top:20px;
+}
+.empty{text-align:center;color:#8799aa;padding:20px}
+.notice{color:#8a671c;font-size:13px;line-height:1.8}
+footer{
+ background:var(--navy);color:white;text-align:center;
+ padding:25px;margin-top:40px;line-height:2;
+}
+.footer-hotline{
+ display:inline-block;background:#e32232;color:white;
+ text-decoration:none;padding:8px 20px;border-radius:25px;
+ font-weight:bold;margin:8px;
+}
+.whatsapp{
+ position:fixed;bottom:20px;left:20px;background:#20c66b;
+ color:white;padding:14px 17px;border-radius:50px;
+ text-decoration:none;font-weight:bold;box-shadow:0 4px 15px #0003;z-index:10;
+}
+@media(max-width:650px){
+ .categories{grid-template-columns:repeat(2,1fr)}
+ .brand-name{font-size:19px}
+ .hero h1{font-size:24px}
+ header{padding:14px}
+ .header-actions{width:100%;justify-content:center}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">م</div>
+  <div>
+   <div class="brand-name" id="brandName">صيدليات مدني</div>
+   <div class="brand-en">MADANY PHARMACIES</div>
+  </div>
+ </div>
+
+ <div class="header-actions">
+  <button class="language-btn" id="languageButton" onclick="toggleLanguage()">English</button>
+  <a class="cart-btn" href="#cart">
+   <span id="cartLabel">السلة</span> 🛒
+   <span id="cartCount">0</span>
+  </a>
+  <a class="hotline-btn" href="tel:16791">☎ الخط الساخن 16791</a>
+ </div>
+</header>
+
+<section class="hero">
+ <h1 id="heroTitle">مرحباً بك في صيدليات مدني</h1>
+ <p id="heroSubtitle">كل احتياجاتك الصحية والجمالية في مكان واحد</p>
+ <div class="hero-line"></div>
+</section>
+
+<main class="container">
+
+ <h2 class="section-title" id="categoriesTitle">تسوق حسب القسم</h2>
+
+ <div class="categories">
+  <button class="category active" onclick="filterProducts('All',this)">
+   <span data-ar="كل المنتجات" data-en="All Products">كل المنتجات</span>
+  </button>
+  <button class="category" onclick="filterProducts('Cosmetics',this)">Cosmetics</button>
+  <button class="category" onclick="filterProducts('Vitamins',this)">Vitamins</button>
+  <button class="category" onclick="filterProducts('Drugs',this)">Drugs</button>
+  <button class="category" onclick="filterProducts('Milk & Infant Nutrition',this)">Milk & Infant Nutrition</button>
+ </div>
+
+ <h2 class="section-title" id="productsTitle">منتجاتنا</h2>
+ <div class="grid" id="productsGrid"></div>
+
+ <section class="cart" id="cart">
+  <h2 id="cartTitle">سلة المشتريات</h2>
+  <div id="cartItems" class="empty">السلة فارغة حالياً</div>
+
+  <div class="cart-total">
+   <span id="totalLabel">إجمالي المنتجات</span>
+   <span id="cartTotal">0.00 جنيه</span>
+  </div>
+
+  <p class="notice" id="deliveryNote">
+   رسوم التوصيل يتم تحديدها حسب منطقة العميل في المرحلة الأخيرة.
+  </p>
+
+  <a href="checkout.html" class="checkout" id="checkoutButton">
+   إتمام الطلب وإصدار الفاتورة
+  </a>
+ </section>
+
+</main>
+
+<footer>
+ <strong id="footerName">صيدليات مدني</strong><br>
+ MADANY PHARMACIES<br>
+ <a class="footer-hotline" href="tel:16791">☎ الخط الساخن: 16791</a>
+ <br>
+ <span id="footerMessage">نسعد بخدمتكم دائماً</span>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/201152091052" target="_blank" rel="noopener">
+ WhatsApp
+</a>
+
+<script>
+const PRODUCTS_KEY = "madanyProducts";
+const CART_KEY = "madanyCart";
+
+let products = {};
+let cart = {};
+let language = "ar";
+let currentCategory = "All";
+
+const $ = id => document.getElementById(id);
+
+function loadProducts(){
+ try{
+  const saved = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || "{}");
+
+  if(Array.isArray(saved)){
+   saved.forEach(p=>{
+    if(p && p.id) products[String(p.id)] = p;
+   });
+  }else if(saved && typeof saved === "object"){
+   products = saved;
+  }
+ }catch(e){
+  products = {};
+ }
+}
+
+function loadCart(){
+ try{
+  cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+  if(!cart || typeof cart !== "object" || Array.isArray(cart)) cart = {};
+ }catch(e){
+  cart = {};
+ }
+}
+
+function saveCart(){
+ localStorage.setItem(CART_KEY,JSON.stringify(cart));
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function productList(){
+ return Object.values(products).filter(p=>p && p.id);
+}
+
+function filterProducts(category,button){
+ currentCategory = category;
+ document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderProducts();
+}
+
+function renderProducts(){
+ const grid = $("productsGrid");
+
+ const shown = productList().filter(p=>
+  currentCategory === "All" || p.category === currentCategory
+ );
+
+ if(shown.length === 0){
+  grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+   ${language==="ar" ? "لا توجد أصناف في هذا القسم حتى الآن. أضف الأصناف من لوحة الإدارة." : "No products in this category yet. Add products from the admin page."}
+  </div>`;
+  return;
+ }
+
+ grid.innerHTML = shown.map(p=>{
+  const price = Number(p.price || 0);
+  const stock = Number(p.stock || 0);
+  const image = p.image || "https://placehold.co/400x400/f3f8fd/0756a5?text=Madany+Pharmacy";
+
+  let buttonText = language==="ar" ? "إضافة إلى السلة" : "Add to Cart";
+  let disabled = "";
+
+  if(price <= 0){
+   buttonText = language==="ar" ? "السعر غير مضاف" : "Price not added";
+   disabled = "disabled";
+  }else if(stock <= 0){
+   buttonText = language==="ar" ? "غير متاح حالياً" : "Out of stock";
+   disabled = "disabled";
+  }
+
+  return `
+   <article class="card">
+    <img src="${safe(image)}" alt="${safe(p.name)}"
+     onerror="this.src='https://placehold.co/400x400/f3f8fd/0756a5?text=Madany+Pharmacy'">
+    <div class="category-name">${safe(p.category)}</div>
+    <h3>${safe(p.name)}</h3>
+    <div class="product-strength">${safe(p.strength || "")}</div>
+    <div class="price">
+     ${price.toFixed(2)} ${language==="ar" ? "جنيه" : "EGP"}
+    </div>
+    <div class="stock">
+     ${language==="ar" ? "المتاح:" : "Available:"} ${stock}
+    </div>
+    <button onclick="addToCart('${safe(p.id)}')" ${disabled}>
+     ${buttonText}
+    </button>
+   </article>
+  `;
+ }).join("");
+}
+
+function addToCart(id){
+ const p = products[id];
+ if(!p) return;
+
+ const stock = Number(p.stock || 0);
+ const price = Number(p.price || 0);
+ const currentQty = Number(cart[id] || 0);
+
+ if(price <= 0){
+  alert(language==="ar" ? "يرجى إضافة سعر الصنف أولاً." : "Please add the product price first.");
+  return;
+ }
+
+ if(currentQty >= stock){
+  alert(language==="ar" ? "الكمية المطلوبة أكبر من المخزون المتاح." : "Requested quantity exceeds available stock.");
+  return;
+ }
+
+ cart[id] = currentQty + 1;
+ saveCart();
+ renderCart();
+}
+
+function changeQuantity(id,change){
+ const p = products[id];
+ if(!p) return;
+
+ const newQty = Number(cart[id] || 0) + change;
+ const stock = Number(p.stock || 0);
+
+ if(newQty <= 0){
+  delete cart[id];
+ }else if(newQty > stock){
+  alert(language==="ar" ? "لا توجد كمية إضافية متاحة في المخزون." : "No additional stock available.");
+  return;
+ }else{
+  cart[id] = newQty;
+ }
+
+ saveCart();
+ renderCart();
+}
+
+function renderCart(){
+ const box = $("cartItems");
+ let total = 0;
+ let count = 0;
+ const ids = Object.keys(cart);
+
+ const validIds = ids.filter(id=>products[id]);
+ ids.forEach(id=>{
+  if(!products[id]) delete cart[id];
+ });
+
+ if(validIds.length === 0){
+  box.textContent = language==="ar" ? "السلة فارغة حالياً" : "Your cart is empty";
+ }else{
+  box.innerHTML = validIds.map(id=>{
+   const p = products[id];
+   const qty = Number(cart[id] || 0);
+   const lineTotal = Number(p.price || 0) * qty;
+
+   total += lineTotal;
+   count += qty;
+
+   return `
+    <div class="cart-item">
+     <strong>${safe(p.name)}</strong>
+     <div class="quantity">
+      <button onclick="changeQuantity('${safe(id)}',-1)">−</button>
+      <strong>${qty}</strong>
+      <button onclick="changeQuantity('${safe(id)}',1)">+</button>
+     </div>
+     <strong>${lineTotal.toFixed(2)} ${language==="ar" ? "جنيه" : "EGP"}</strong>
+    </div>
+   `;
+  }).join("");
+ }
+
+ saveCart();
+
+ $("cartTotal").textContent = total.toFixed(2) + (language==="ar" ? " جنيه" : " EGP");
+ $("cartCount").textContent = count;
+}
+
+function toggleLanguage(){
+ language = language==="ar" ? "en" : "ar";
+ const ar = language==="ar";
+
+ document.documentElement.lang = language;
+ document.documentElement.dir = ar ? "rtl" : "ltr";
+
+ $("brandName").textContent = ar ? "صيدليات مدني" : "Madany Pharmacies";
+ $("heroTitle").textContent = ar ? "مرحباً بك في صيدليات مدني" : "Welcome to Madany Pharmacies";
+ $("heroSubtitle").textContent = ar ? "كل احتياجاتك الصحية والجمالية في مكان واحد" : "Your health and beauty needs in one place";
+ $("categoriesTitle").textContent = ar ? "تسوق حسب القسم" : "Shop by Category";
+ $("productsTitle").textContent = ar ? "منتجاتنا" : "Our Products";
+ $("cartTitle").textContent = ar ? "سلة المشتريات" : "Shopping Cart";
+ $("cartLabel").textContent = ar ? "السلة" : "Cart";
+ $("totalLabel").textContent = ar ? "إجمالي المنتجات" : "Products Total";
+ $("deliveryNote").textContent = ar
+  ? "رسوم التوصيل يتم تحديدها حسب منطقة العميل في المرحلة الأخيرة."
+  : "Delivery fees will be calculated by customer area in the final stage.";
+ $("checkoutButton").textContent = ar ? "إتمام الطلب وإصدار الفاتورة" : "Checkout & Generate Invoice";
+ $("footerName").textContent = ar ? "صيدليات مدني" : "Madany Pharmacies";
+ $("footerMessage").textContent = ar ? "نسعد بخدمتكم دائماً" : "Always happy to serve you";
+ $("languageButton").textContent = ar ? "English" : "العربية";
+
+ document.querySelectorAll("[data-ar]").forEach(el=>{
+  el.textContent = ar ? el.dataset.ar : el.dataset.en;
+ });
+
+ renderProducts();
+ renderCart();
+}
+
+$("checkoutButton").addEventListener("click",function(e){
+ if(Object.keys(cart).length === 0){
+  e.preventDefault();
+  alert(language==="ar" ? "السلة فارغة. أضف منتجات أولاً." : "Your cart is empty. Add products first.");
+ }
+});
+
+loadProducts();
+loadCart();
+renderProducts();
+renderCart();
+</script>
+
+</body>
+</html>

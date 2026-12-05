@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة صيدليات مدني</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial;
+ background:#f1f5fb;
+ color:#12345a
+}
+header{
+ background:linear-gradient(120deg,#062d65,#0877c9);
+ color:white;
+ padding:24px
+}
+header h1{margin:0;font-size:25px}
+header p{margin:9px 0 0;color:#d9efff}
+main{max-width:1200px;margin:22px auto;padding:14px}
+.card{
+ background:white;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:18px;
+ box-shadow:0 5px 20px #12345a12
+}
+h2{margin-top:0;color:#0756a5}
+.note{
+ background:#eaf5ff;
+ padding:14px;
+ border-radius:10px;
+ line-height:2
+}
+button{
+ background:#0877c9;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:10px 14px;
+ cursor:pointer;
+ font-weight:bold;
+ margin:3px;
+ font-family:inherit
+}
+button:hover{opacity:.9}
+.danger{background:#bd2525}
+.green{background:#16834b}
+.orange{background:#d98216}
+.gray{background:#60758b}
+input{
+ padding:10px;
+ border:1px solid #ccd8e6;
+ border-radius:9px;
+ width:100%;
+ margin:8px 0 14px;
+ font-family:inherit
+}
+.qtyInput{width:85px;margin:0;padding:9px}
+#status{
+ margin-top:15px;
+ padding:12px;
+ border-radius:9px;
+ line-height:1.9;
+ white-space:pre-line
+}
+.tablewrap{overflow-x:auto}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:850px
+}
+th,td{
+ padding:12px;
+ border-bottom:1px solid #e5edf5;
+ text-align:right;
+ vertical-align:middle
+}
+th{background:#eaf3fc}
+.productImage{
+ width:75px;
+ height:75px;
+ object-fit:contain;
+ background:#f5f8fc;
+ border:1px solid #e1eaf4;
+ border-radius:10px;
+ display:block
+}
+.imageActions{
+ min-width:190px;
+ line-height:2
+}
+.imageActions button{
+ font-size:12px;
+ padding:8px 10px
+}
+.imageInput{display:none}
+.smallText{font-size:12px;color:#6d8095}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>صيدليات مدني | MADANY PHARMACIES</h1>
+<p>لوحة إدارة الأصناف والمخزون والصور</p>
+</header>
+
+<main>
+
+<section class="card">
+<h2>استيراد الأصناف من Excel</h2>
+
+<div class="note">
+ترتيب الأعمدة في ملفك:<br>
+<strong>العمود A: السعر</strong><br>
+<strong>العمود B: اسم الصنف</strong><br>
+الصنف الجديد يتم إضافته بمخزون 10 وحدات.<br>
+الأصناف الموجودة يتم تحديث أسعارها فقط دون تغيير كمياتها أو صورها.
+</div>
+
+<br>
+<label>اختيار ملف Excel</label>
+<input type="file" id="excelFile" accept=".xlsx,.xls,.csv">
+<button onclick="importExcel()">استيراد الأصناف الآن</button>
+<div id="status"></div>
+</section>
+
+<section class="card">
+<h2>إضافة صنف يدويًا</h2>
+
+<label>اسم الصنف</label>
+<input id="newName" placeholder="اسم الدواء">
+
+<label>السعر بالجنيه</label>
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="السعر">
+
+<button onclick="addManual()">إضافة الصنف</button>
+
+<p class="note">الكمية الافتراضية لأي صنف جديد: 10 وحدات.</p>
+</section>
+
+<section class="card">
+<h2>الأصناف والصور والمخزون</h2>
+
+<p id="count">عدد الأصناف: 0</p>
+
+<button class="green" onclick="setAllStock10()">تعيين الكمية 10 لكل الأصناف</button>
+<button class="danger" onclick="deleteAll()">حذف جميع الأصناف</button>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>الصورة</th>
+<th>اسم الصنف</th>
+<th>السعر</th>
+<th>الكمية</th>
+<th>إدارة الصورة</th>
+<th>إجراء</th>
+</tr>
+</thead>
+<tbody id="productRows"></tbody>
+</table>
+</div>
+
+</section>
+
+</main>
+
+<script>
+const KEY="madanyProducts";
+
+function readProducts(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"{}");
+
+  if(Array.isArray(data)){
+   const result={};
+   data.forEach((p,i)=>result[p.id||("item_"+i)]=p);
+   return result;
+  }
+
+  return data&&typeof data==="object"?data:{};
+
+ }catch(e){
+  return {};
+ }
+}
+
+function saveProducts(products){
+ localStorage.setItem(KEY,JSON.stringify(products));
+}
+
+function normalize(value){
+ return String(value||"")
+ .replace(/[\u200e\u200f]/g,"")
+ .replace(/\s+/g," ")
+ .trim()
+ .toLowerCase();
+}
+
+function render(){
+ const products=readProducts();
+ const rows=document.getElementById("productRows");
+
+ rows.innerHTML="";
+ let count=0;
+
+ Object.entries(products).forEach(([id,p])=>{
+  count++;
+
+  const tr=document.createElement("tr");
+
+  const imageCell=document.createElement("td");
+  const name=document.createElement("td");
+  const price=document.createElement("td");
+  const stock=document.createElement("td");
+  const imageActions=document.createElement("td");
+  const action=document.createElement("td");
+
+  // صورة الصنف
+  const img=document.createElement("img");
+  img.className="productImage";
+  img.alt=p.name||"صورة الصنف";
+
+  if(p.image){
+   img.src=p.image;
+  }else{
+   img.src="data:image/svg+xml;charset=UTF-8,"+
+   encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#edf3fa"/><text x="50%" y="52%" font-size="12" text-anchor="middle" fill="#71839a">No Image</text></svg>'
+   );
+  }
+
+  imageCell.appendChild(img);
+
+  name.textContent=p.name||"";
+  price.textContent=p.price??"";
+
+  const qty=document.createElement("input");
+  qty.type="number";
+  qty.min="0";
+  qty.step="1";
+  qty.className="qtyInput";
+  qty.value=Number.isFinite(Number(p.stock))?Number(p.stock):0;
+  stock.appendChild(qty);
+
+  // رفع صورة من الجهاز
+  const upload=document.createElement("button");
+  upload.textContent="رفع صورة";
+  upload.className="green";
+
+  const file=document.createElement("input");
+  file.type="file";
+  file.accept="image/*";
+  file.className="imageInput";
+
+  upload.onclick=()=>file.click();
+
+  file.onchange=async()=>{
+   const selected=file.files[0];
+   if(!selected)return;
+
+   if(!selected.type.startsWith("image/")){
+    alert("اختر ملف صورة صحيح.");
+    return;
+   }
+
+   try{
+    const compressed=await compressImage(selected);
+    const current=readProducts();
+
+    if(!current[id])return;
+
+    current[id].image=compressed;
+    saveProducts(current);
+    render();
+
+    document.getElementById("status").textContent=
+    "تم حفظ صورة "+(current[id].name||"الصنف")+" بنجاح.";
+
+   }catch(error){
+    alert("تعذر حفظ الصورة. قد تكون مساحة التخزين ممتلئة.\n"+error.message);
+   }
+  };
+
+  // رابط صورة
+  const link=document.createElement("button");
+  link.textContent="رابط صورة";
+  link.className="orange";
+
+  link.onclick=()=>{
+   const url=prompt("ضع رابط الصورة المباشر هنا:",p.image||"");
+   if(url===null)return;
+
+   const value=url.trim();
+
+   if(value&&!/^https?:\/\//i.test(value)){
+    alert("الرابط يجب أن يبدأ بـ https:// أو http://");
+    return;
+   }
+
+   const current=readProducts();
+   if(!current[id])return;
+
+   current[id].image=value;
+   saveProducts(current);
+   render();
+
+   document.getElementById("status").textContent=
+   value?"تم حفظ رابط الصورة.":"تم حذف رابط الصورة.";
+  };
+
+  // بحث Google
+  const search=document.createElement("button");
+  search.textContent="بحث Google";
+  search.className="gray";
+
+  search.onclick=()=>{
+   const query=encodeURIComponent(
+    (p.name||"دواء")+
+    " عبوة دواء product pack"
+   );
+
+   window.open(
+    "https://www.google.com/search?tbm=isch&q="+query,
+    "_blank"
+   );
+  };
+
+  // حذف الصورة
+  const removeImage=document.createElement("button");
+  removeImage.textContent="حذف الصورة";
+  removeImage.className="danger";
+
+  removeImage.onclick=()=>{
+   if(!confirm("هل تريد حذف صورة هذا الصنف؟"))return;
+
+   const current=readProducts();
+   if(!current[id])return;
+
+   current[id].image="";
+   saveProducts(current);
+   render();
+  };
+
+  imageActions.append(
+   upload,file,link,search,removeImage
+  );
+
+  // حفظ الكمية
+  const save=document.createElement("button");
+  save.textContent="حفظ الكمية";
+  save.className="green";
+
+  save.onclick=()=>{
+   const value=Number(qty.value);
+
+   if(!Number.isInteger(value)||value<0){
+    alert("اكتب كمية صحيحة تبدأ من صفر");
+    return;
+   }
+
+   const current=readProducts();
+   if(!current[id])return;
+
+   current[id].stock=value;
+   saveProducts(current);
+   render();
+
+   document.getElementById("status").textContent=
+   "تم حفظ كمية "+(current[id].name||"الصنف")+" بنجاح.";
+  };
+
+  const del=document.createElement("button");
+  del.textContent="حذف الصنف";
+  del.className="danger";
+  del.onclick=()=>removeProduct(id);
+
+  action.append(save,del);
+
+  tr.append(
+   imageCell,name,price,stock,imageActions,action
+  );
+
+  rows.appendChild(tr);
+ });
+
+ document.getElementById("count").textContent=
+ "عدد الأصناف: "+count;
+}
+
+// ضغط الصورة لتقليل مساحة التخزين
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onerror=()=>reject(new Error("تعذر قراءة الصورة"));
+
+  reader.onload=()=>{
+   const image=new Image();
+
+   image.onerror=()=>reject(new Error("ملف الصورة غير صالح"));
+
+   image.onload=()=>{
+    const maxWidth=350;
+    const scale=Math.min(1,maxWidth/image.width);
+
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(image.width*scale);
+    canvas.height=Math.round(image.height*scale);
+
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.60));
+   };
+
+   image.src=reader.result;
+  };
+
+  reader.readAsDataURL(file);
+ });
+}
+
+function setAllStock10(){
+ const products=readProducts();
+ const ids=Object.keys(products);
+
+ if(ids.length===0){
+  alert("لا توجد أصناف مسجلة");
+  return;
+ }
+
+ if(!confirm("سيتم ضبط مخزون جميع الأصناف على 10 وحدات. هل تريد المتابعة؟"))return;
+
+ ids.forEach(id=>{
+  products[id].stock=10;
+ });
+
+ saveProducts(products);
+ render();
+
+ document.getElementById("status").textContent=
+ "تم تعيين مخزون "+ids.length+" صنف إلى 10 وحدات.";
+}
+
+function deleteAll(){
+ const products=readProducts();
+ const count=Object.keys(products).length;
+
+ if(count===0){
+  alert("لا توجد أصناف");
+  return;
+ }
+
+ if(!confirm("سيتم حذف جميع الأصناف وعددها "+count+". هل أنت متأكد؟"))return;
+ if(!confirm("تأكيد أخير: حذف قاعدة الأصناف بالكامل؟"))return;
+
+ localStorage.removeItem(KEY);
+ render();
+
+ document.getElementById("status").textContent=
+ "تم حذف جميع الأصناف.";
+}
+
+function removeProduct(id){
+ if(!confirm("هل تريد حذف هذا الصنف؟"))return;
+
+ const products=readProducts();
+ delete products[id];
+ saveProducts(products);
+ render();
+}
+
+function addManual(){
+ const name=document.getElementById("newName").value.trim();
+ const price=Number(document.getElementById("newPrice").value);
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  alert("اكتب اسم الصنف وسعرًا صحيحًا");
+  return;
+ }
+
+ const products=readProducts();
+
+ const existing=Object.keys(products).find(
+  id=>normalize(products[id].name)===normalize(name)
+ );
+
+ if(existing){
+  products[existing].price=price;
+ }else{
+  const id="md_"+Date.now();
+
+  products[id]={
+   id,
+   name,
+   price,
+   stock:10,
+   category:"Drugs",
+   strength:"",
+   image:""
+  };
+ }
+
+ saveProducts(products);
+
+ document.getElementById("newName").value="";
+ document.getElementById("newPrice").value="";
+
+ render();
+ alert("تم حفظ الصنف. الكمية الافتراضية 10 وحدات للأصناف الجديدة.");
+}
+
+function parsePrice(value){
+ let s=String(value??"").trim();
+
+ s=s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ s=s.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+ s=s.replace(/[^\d,.-]/g,"");
+
+ if(s.includes(",")&&!s.includes(".")){
+  const parts=s.split(",");
+  if(parts.length===2&&parts[1].length<=2){
+   s=parts[0]+"."+parts[1];
+  }else{
+   s=s.replace(/,/g,"");
+  }
+ }else{
+  s=s.replace(/,/g,"");
+ }
+
+ return Number(s);
+}
+
+async function importExcel(){
+ const status=document.getElementById("status");
+ const file=document.getElementById("excelFile").files[0];
+
+ if(!file){
+  status.textContent="اختر ملف Excel أولًا.";
+  return;
+ }
+
+ if(typeof XLSX==="undefined"){
+  status.textContent="تعذر تحميل قارئ Excel. تأكد من الإنترنت.";
+  return;
+ }
+
+ status.textContent="جاري قراءة الملف...";
+
+ try{
+  const buffer=await file.arrayBuffer();
+  const workbook=XLSX.read(buffer,{type:"array"});
+  const sheet=workbook.Sheets[workbook.SheetNames[0]];
+
+  const data=XLSX.utils.sheet_to_json(sheet,{
+   header:1,
+   defval:"",
+   raw:true
+  });
+
+  const products=readProducts();
+
+  let added=0,updated=0,skipped=0;
+
+  for(let i=0;i<data.length;i++){
+   const row=data[i];
+
+   // A = السعر، B = اسم الصنف
+   const price=parsePrice(row[0]);
+   const name=String(row[1]??"").trim();
+
+   if(
+    !name||
+    ["صنف","اسم صنف","الصنف","الاسم","اسم الصنف"].includes(normalize(name))||
+    !Number.isFinite(price)||
+    price<=0
+   ){
+    skipped++;
+    continue;
+   }
+
+   const existing=Object.keys(products).find(
+    id=>normalize(products[id].name)===normalize(name)
+   );
+
+   if(existing){
+    products[existing].price=price;
+    updated++;
+   }else{
+    const id="md_"+Date.now()+"_"+i;
+
+    products[id]={
+     id,
+     name,
+     price,
+     stock:10,
+     category:"Drugs",
+     strength:"",
+     image:""
+    };
+
+    added++;
+   }
+  }
+
+  saveProducts(products);
+  render();
+
+  status.textContent=
+   "اكتمل الاستيراد بنجاح\n"+
+   "أصناف جديدة بمخزون 10: "+added+
+   "\nأسعار محدثة: "+updated+
+   "\nصفوف متجاهلة: "+skipped;
+
+ }catch(error){
+  status.textContent="حدث خطأ: "+error.message;
+ }
+}
+
+render();
+</script>
+
+</body>
+</html>
